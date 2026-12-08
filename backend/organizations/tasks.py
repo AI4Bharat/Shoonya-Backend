@@ -212,6 +212,7 @@ def get_all_annotation_reports(
         "Word Count": total_word_count,
         "Total Bounding Boxes Count": total_bounding_boxes_count,
         "Submitted Tasks": submitted_tasks_count,
+        "Freezed Tasks": submitted_tasks.filter(task__task_status="freezed").count(),
         "Language": user_lang,
         "Average Word Error Rate Annotator Vs Reviewer": ar_wer_score
         / number_of_tasks_contributed_for_ar_wer
@@ -432,6 +433,7 @@ def get_all_review_reports(
         "Word Count": total_word_count,
         "total bounding boxes count" : total_bounding_boxes_count,
         "Submitted Tasks": submitted_tasks_count,
+        "Freezed Tasks": submitted_tasks.filter(task__task_status="freezed").count(),
         "Language": user_lang,
         "Average Word Error Rate Reviewer Vs Superchecker": rs_wer_score
         / number_of_tasks_contributed_for_rs_wer
@@ -582,6 +584,7 @@ def get_all_supercheck_reports(
         "Word Count": validated_word_count,
         "validated bounding boxes count" : validated_bounding_boxes_count,
         "Submitted Tasks": submitted_tasks_count,
+        "Freezed Tasks": submitted_tasks.filter(task__task_status="freezed").count(),
         "Language": user_lang,
         "Average Rejection Count Reviewer Vs Superchecker": cumulative_rejection_score_rs
         / submitted_tasks_count
