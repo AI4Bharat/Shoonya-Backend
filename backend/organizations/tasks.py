@@ -872,6 +872,7 @@ def get_counts(
         Q(project_id__in=proj_ids) & Q(annotation_users=annotator)
     )
     assigned_tasks = all_tasks_in_project.count()
+    freezed_tasks_count = all_tasks_in_project.filter(task_status="freezed").count()
     total_raw_duration = 0
 
     if project_progress_stage != None and project_progress_stage > ANNOTATION_STAGE:
@@ -1001,6 +1002,7 @@ def get_counts(
         total_skipped_tasks.count(),
         all_pending_tasks_in_project.count(),
         all_draft_tasks_in_project.count(),
+        freezed_tasks_count,
         project_count,
         no_of_workspaces_objs,
         total_word_count,
@@ -1672,6 +1674,7 @@ def send_user_analytics_mail_org(
                 total_skipped_tasks_count,
                 total_unlabeled_tasks_count,
                 total_draft_tasks_count,
+                total_freezed_tasks_count,
                 no_of_projects,
                 no_of_workspaces_objs,
                 total_word_count,
@@ -1709,6 +1712,7 @@ def send_user_analytics_mail_org(
                     "Unlabeled": total_unlabeled_tasks_count,
                     "Skipped": total_skipped_tasks_count,
                     "Draft": total_draft_tasks_count,
+                    "Freezed": total_freezed_tasks_count,
                     "Word Count": total_word_count,
                     "Total Segments Duration": total_duration,
                     "Total Raw Audio Duration": total_raw_duration,
@@ -1745,6 +1749,7 @@ def send_user_analytics_mail_org(
                     "Unlabeled": total_unlabeled_tasks_count,
                     "Skipped": total_skipped_tasks_count,
                     "Draft": total_draft_tasks_count,
+                    "Freezed": total_freezed_tasks_count,
                     "Word Count": total_word_count,
                     "Total Segments Duration": total_duration,
                     "Average Annotation Time (In Seconds)": round(avg_lead_time, 2),
