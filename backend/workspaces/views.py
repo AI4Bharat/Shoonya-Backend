@@ -1181,6 +1181,7 @@ class WorkspaceCustomViewSet(viewsets.ViewSet):
                     & Q(annotation_users=each_annotation_user)
                 )
                 assigned_tasks = all_tasks_in_project.count()
+                freezed_tasks = all_tasks_in_project.filter(task_status="freezed").count()
 
                 if (
                     project_progress_stage != None
@@ -1332,6 +1333,7 @@ class WorkspaceCustomViewSet(viewsets.ViewSet):
                         "Unlabeled": all_pending_tasks_in_project,
                         "Skipped": total_skipped_tasks,
                         "Draft": all_draft_tasks_in_project,
+                        "Freezed": freezed_tasks,
                         "Word Count": total_word_count,
                         "Total Segments Duration": total_duration,
                         "Total Raw Audio Duration": total_raw_duration,
@@ -1351,6 +1353,7 @@ class WorkspaceCustomViewSet(viewsets.ViewSet):
                         "Unlabeled": all_pending_tasks_in_project,
                         "Skipped": total_skipped_tasks,
                         "Draft": all_draft_tasks_in_project,
+                        "Freezed": freezed_tasks,
                         "Word Count": total_word_count,
                         "Total Segments Duration": total_duration,
                         "Total Raw Audio Duration": total_raw_duration,
