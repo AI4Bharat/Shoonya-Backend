@@ -1935,6 +1935,7 @@ def un_pack_annotation_tasks(
     if len(lead_time_annotated_tasks) > 0:
         avg_lead_time = sum(lead_time_annotated_tasks) / len(lead_time_annotated_tasks)
     total_word_count = 0
+    total_bounding_boxes = 0
     if is_translation_project or project_type == "SemanticTextualSimilarity_Scale5":
         total_word_count_list = []
         for each_task in labeled_annotations:
@@ -1944,7 +1945,7 @@ def un_pack_annotation_tasks(
                 pass
 
         total_word_count = sum(total_word_count_list)
-        
+
     elif "OCRTranscription" in project_type:
         total_word_count = 0
         total_bounding_boxes=0
@@ -2214,6 +2215,7 @@ def send_user_analysis_reports_mail_ws(
                     avg_lead_time,
                     total_word_count,
                     total_bounding_boxes,
+                    total_duration,
                     total_raw_duration,
                     avg_segment_duration,
                     avg_segments_per_task,
