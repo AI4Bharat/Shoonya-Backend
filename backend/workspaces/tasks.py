@@ -210,6 +210,7 @@ def get_all_annotation_reports(
         "Word Count": total_word_count,
         "Total Bounding Boxes Count": total_bounding_boxes_count,
         "Submitted Tasks": submitted_tasks_count,
+        "Freezed Tasks": submitted_tasks.filter(task__task_status="freezed").count(),
         "Language": user_lang,
         "Average Word Error Rate Annotator Vs Reviewer": ar_wer_score
         / number_of_tasks_contributed_for_ar_wer
@@ -429,6 +430,7 @@ def get_all_review_reports(
         "Word Count": total_word_count,
         "total bounding boxes count" : total_bounding_boxes_count,
         "Submitted Tasks": submitted_tasks_count,
+        "Freezed Tasks": submitted_tasks.filter(task__task_status="freezed").count(),
         "Language": user_lang,
         "Average Word Error Rate Reviewer Vs Superchecker": rs_wer_score
         / number_of_tasks_contributed_for_rs_wer
@@ -580,6 +582,7 @@ def get_all_supercheck_reports(
         "Word Count": validated_word_count,
         "validated bounding boxes count" : validated_bounding_boxes_count,
         "Submitted Tasks": submitted_tasks_count,
+        "Freezed Tasks": submitted_tasks.filter(task__task_status="freezed").count(),
         "Language": user_lang,
         "Average Rejection Count Reviewer Vs Superchecker": cumulative_rejection_score_rs
         / submitted_tasks_count
@@ -1202,6 +1205,7 @@ def get_supercheck_reports(proj_ids, userid, start_date, end_date, project_type=
     total_tasks = Task.objects.filter(project_id__in=proj_ids, super_check_user=userid)
 
     total_task_count = total_tasks.count()
+    freezed_tasks_count = total_tasks.filter(task_status="freezed").count()
 
     validated_objs = Annotation.objects.filter(
         annotation_status="validated",
@@ -1430,6 +1434,7 @@ def get_supercheck_reports(proj_ids, userid, start_date, end_date, project_type=
         "Unvalidated": unvalidated_objs_count,
         "Skipped": skipped_objs_count,
         "Draft": draft_objs_count,
+        "Freezed": freezed_tasks_count,
         "Average Rejection Loop Value": round(avg_rejection_loop_value, 2),
         "Tasks Rejected Maximum Time": tasks_rejected_max_times,
     }
@@ -1490,6 +1495,7 @@ def get_review_reports(
     total_tasks = Task.objects.filter(project_id__in=proj_ids, review_user=userid)
 
     total_task_count = total_tasks.count()
+    freezed_tasks_count = total_tasks.filter(task_status="freezed").count()
 
     accepted_tasks = Annotation.objects.filter(
         annotation_status="accepted",
@@ -1764,6 +1770,7 @@ def get_review_reports(
             "To Be Revised": to_be_revised_tasks_count,
             "Skipped": skipped_tasks_count,
             "Draft": draft_tasks_count,
+            "Freezed": freezed_tasks_count,
             "Validated": accepted_validated_tasks.count(),
             "Validated With Changes": accepted_validated_with_changes_tasks.count(),
             "Rejected": accepted_rejected_tasks.count(),
@@ -1803,6 +1810,7 @@ def get_review_reports(
         "To Be Revised": to_be_revised_tasks_count,
         "Skipped": skipped_tasks_count,
         "Draft": draft_tasks_count,
+        "Freezed": freezed_tasks_count,
         "Average Rejection Loop Value": round(avg_rejection_loop_value, 2),
         "Tasks Rejected Maximum Time": tasks_rejected_max_times,
         "Total Bounding Boxes": total_bounding_boxes,
@@ -2191,6 +2199,7 @@ def send_user_analysis_reports_mail_ws(
                 Q(project_id__in=proj_ids) & Q(annotation_users=each_annotation_user)
             )
             assigned_tasks = all_tasks_in_project.count()
+            freezed_tasks = all_tasks_in_project.filter(task_status="freezed").count()
 
             if (
                 project_progress_stage != None
@@ -2339,13 +2348,14 @@ def send_user_analysis_reports_mail_ws(
                     "Unlabeled": all_pending_tasks_in_project,
                     "Skipped": total_skipped_tasks,
                     "Draft": all_draft_tasks_in_project,
+                    "Freezed": freezed_tasks,
                     "Word Count": total_word_count,
                     "Total Segments Duration": total_duration,
                     "Total Raw Audio Duration": total_raw_duration,
                     "Average Annotation Time (In Seconds)": round(avg_lead_time, 2),
                     "Avg Segment Duration": round(avg_segment_duration, 2),
                     "Average Segments Per Task": round(avg_segments_per_task, 2),
-                }                    
+                }
             else:
                 result = {
                     "Annotator": name,
@@ -2357,6 +2367,7 @@ def send_user_analysis_reports_mail_ws(
                     "Unlabeled": all_pending_tasks_in_project,
                     "Skipped": total_skipped_tasks,
                     "Draft": all_draft_tasks_in_project,
+                    "Freezed": freezed_tasks,
                     "Word Count": total_word_count,
                     "Total Segments Duration": total_duration,
                     "Total Raw Audio Duration": total_raw_duration,
