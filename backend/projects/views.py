@@ -153,6 +153,7 @@ def get_review_reports(proj_id, userid, start_date, end_date):
         userName = userName + "*"
 
     total_task_count = total_tasks.count()
+    freezed_tasks_count = total_tasks.filter(task_status="freezed").count()
 
     # ── Single aggregated query for all status counts ──────────────
     # Replaces 7 separate .filter(annotation_status=X).count() round-trips
@@ -396,6 +397,7 @@ def get_review_reports(proj_id, userid, start_date, end_date):
             "UnReviewed": unreviewed_count,
             "Draft": draft_count,
             "Skipped": skipped_count,
+            "Freezed": freezed_tasks_count,
             "To Be Revised": to_be_revised_tasks_count,
             "Validated": accepted_validated_tasks.count(),
             "Validated With Changes": accepted_validated_with_changes_tasks.count(),
@@ -432,6 +434,7 @@ def get_review_reports(proj_id, userid, start_date, end_date):
         "UnReviewed": unreviewed_count,
         "Draft": draft_count,
         "Skipped": skipped_count,
+        "Freezed": freezed_tasks_count,
         "To Be Revised": to_be_revised_tasks_count,
         "Average Rejection Loop Value": round(avg_rejection_loop_value, 2),
         "Tasks Rejected Maximum Time": tasks_rejected_max_times,
@@ -462,6 +465,7 @@ def get_supercheck_reports(proj_id, userid, start_date, end_date):
         userName = userName + "*"
 
     total_task_count = total_tasks.count()
+    freezed_tasks_count = total_tasks.filter(task_status="freezed").count()
 
     # ── Single aggregated query for all supercheck status counts ────
     _sc_base_qs = Annotation_model.objects.filter(
@@ -623,6 +627,7 @@ def get_supercheck_reports(proj_id, userid, start_date, end_date):
         "UnValidated": unvalidated_objs_count,
         "Draft": draft_objs_count,
         "Skipped": skipped_objs_count,
+        "Freezed": freezed_tasks_count,
         "Rejected": rejected_objs_count,
         "Average Rejection Loop Value": round(avg_rejection_loop_value, 2),
         "Tasks Rejected Maximum Time": tasks_rejected_max_times,
@@ -3408,6 +3413,9 @@ url_name="populate_asr_model_predictions")
             )
             assigned_tasks = all_tasks_in_project.count()
             items.append(("Assigned", assigned_tasks))
+            freezed_tasks_count = all_tasks_in_project.filter(
+                task_status="freezed"
+            ).count()
 
             # get labeled task count
             labeled_annotations = Annotation_model.objects.filter(
@@ -3542,6 +3550,7 @@ url_name="populate_asr_model_predictions")
             ).count()
 
             items.append(("Draft", total_draft_tasks_count))
+            items.append(("Freezed", freezed_tasks_count))
 
             total_reviewed_annos = Annotation_model.objects.filter(
                 task__project_id=pk,
