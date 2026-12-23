@@ -2,6 +2,7 @@ LANG_CHOICES = (
     ("English", "English"),
     ("Assamese", "Assamese"),
     ("Bengali", "Bengali"),
+    ("Bhili", "Bhili"),
     ("Bodo", "Bodo"),
     ("Dogri", "Dogri"),
     ("Gujarati", "Gujarati"),
