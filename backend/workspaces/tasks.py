@@ -27,6 +27,7 @@ from projects.utils import (
     convert_seconds_to_hours,
     get_audio_project_types,
     get_audio_transcription_duration,
+    get_transcription_word_count,
     calculate_word_error_rate_between_two_audio_transcription_annotation,
     get_audio_segments_count,
     get_bounding_box_count,
@@ -972,6 +973,8 @@ def send_project_analysis_reports_mail_ws(
             total_duration_superchecked_count_list = []
             total_word_error_rate_rs_list = []
             total_word_error_rate_ar_list = []
+            total_words_reviewed_task_list = []
+            total_words_superchecked_task_list = []
             total_raw_duration_list = []
             if project_type in get_audio_project_types():
                 annotator_annotations = get_first_annotation_by_task(
@@ -1002,6 +1005,9 @@ def send_project_analysis_reports_mail_ws(
                         review_annotation = reviewer_annotations[each_task.id]
                         total_duration_reviewed_count_list.append(
                             get_audio_transcription_duration(review_annotation.result)
+                        )
+                        total_words_reviewed_task_list.append(
+                            get_transcription_word_count(review_annotation.result)
                         )
                         total_word_error_rate_ar_list.append(
                             calculate_word_error_rate_between_two_audio_transcription_annotation(
@@ -1038,6 +1044,9 @@ def send_project_analysis_reports_mail_ws(
                             get_audio_transcription_duration(
                                 supercheck_annotation.result
                             )
+                        )
+                        total_words_superchecked_task_list.append(
+                            get_transcription_word_count(supercheck_annotation.result)
                         )
                         total_word_error_rate_rs_list.append(
                             calculate_word_error_rate_between_two_audio_transcription_annotation(
@@ -1121,6 +1130,12 @@ def send_project_analysis_reports_mail_ws(
                 "SuperChecked Tasks Word Count": total_word_superchecked_count,
                 "Average Word Error Rate A/R": round(avg_word_error_rate_ar, 2),
                 "Average Word Error Rate R/S": round(avg_word_error_rate_rs, 2),
+                "total-no-of-words-sumof-reviewed-task": sum(
+                    total_words_reviewed_task_list
+                ),
+                "total-no-of-words-sumof-superchecked-task": sum(
+                    total_words_superchecked_task_list
+                ),
                 "Project Progress": round(project_progress, 3),
             }               
                 
@@ -1143,6 +1158,8 @@ def send_project_analysis_reports_mail_ws(
                 del result["Total Raw Audio Duration"]
                 del result["Average Word Error Rate A/R"]
                 del result["Average Word Error Rate R/S"]
+                del result["total-no-of-words-sumof-reviewed-task"]
+                del result["total-no-of-words-sumof-superchecked-task"]
             else:
                 del result["Annotated Tasks Word Count"]
                 del result["Reviewed Tasks Word Count"]
@@ -1155,6 +1172,8 @@ def send_project_analysis_reports_mail_ws(
                 del result["Total Raw Audio Duration"]
                 del result["Average Word Error Rate A/R"]
                 del result["Average Word Error Rate R/S"]
+                del result["total-no-of-words-sumof-reviewed-task"]
+                del result["total-no-of-words-sumof-superchecked-task"]
 
             final_result.append(result)
 
