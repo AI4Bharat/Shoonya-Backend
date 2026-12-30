@@ -4403,6 +4403,8 @@ url_name="populate_asr_model_predictions")
                     "wer_a_r",
                     "wer_a_s",
                     "wer_r_s",
+                    "total-no-of-words-reviewed-task",
+                    "total-no-of-words-superchecked-task",
                 ]
                 for field in wer_fields:
                     # Check if all values for this field are empty/None across all tasks

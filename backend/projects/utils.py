@@ -16,11 +16,16 @@ from django.forms import model_to_dict
 from dataset.models import Conversation
 from tasks.models import (
     Annotation,
+    ACCEPTED,
+    ACCEPTED_WITH_MAJOR_CHANGES,
+    ACCEPTED_WITH_MINOR_CHANGES,
     ANNOTATED,
     ANNOTATOR_ANNOTATION,
     REVIEWED,
     REVIEWER_ANNOTATION,
     SUPER_CHECKER_ANNOTATION,
+    VALIDATED,
+    VALIDATED_WITH_CHANGES,
 )
 import datetime
 import yaml
@@ -589,6 +594,12 @@ def get_audio_transcription_text(annotation_result):
     return text.strip()
 
 
+def get_transcription_word_count(annotation_result):
+    """Number of whitespace-separated words in a transcription, i.e. the same
+    way WER counts words (punctuation attached to a word is not counted)."""
+    return len(get_audio_transcription_text(annotation_result).split())
+
+
 def move_sequence_id_last(metadata_json):
     """Postgres jsonb does not preserve object-key insertion order -- it
     reorders keys by (length, then lexicographically) on every write/read,
@@ -706,6 +717,43 @@ def process_task(
         task_dict["data"]["annotator_transcription"] = annotator_ann.result if annotator_ann else ""
         task_dict["data"]["reviewer_transcription"] = reviewer_ann.result if reviewer_ann else ""
         task_dict["data"]["superchecker_transcription"] = superchecker_ann.result if superchecker_ann else ""
+
+        # Word counts of the completed review / supercheck, using the same
+        # annotation statuses as the workspace project report. Left blank when
+        # the task has not been reviewed / superchecked.
+        accepted_review = next(
+            (
+                a
+                for a in all_anns
+                if a.annotation_type == REVIEWER_ANNOTATION
+                and a.annotation_status
+                in (
+                    ACCEPTED,
+                    ACCEPTED_WITH_MINOR_CHANGES,
+                    ACCEPTED_WITH_MAJOR_CHANGES,
+                )
+            ),
+            None,
+        )
+        validated_supercheck = next(
+            (
+                a
+                for a in all_anns
+                if a.annotation_type == SUPER_CHECKER_ANNOTATION
+                and a.annotation_status in (VALIDATED, VALIDATED_WITH_CHANGES)
+            ),
+            None,
+        )
+        task_dict["data"]["total-no-of-words-reviewed-task"] = (
+            get_transcription_word_count(accepted_review.result)
+            if accepted_review
+            else ""
+        )
+        task_dict["data"]["total-no-of-words-superchecked-task"] = (
+            get_transcription_word_count(validated_supercheck.result)
+            if validated_supercheck
+            else ""
+        )
 
         # WER A/R
         if annotator_text and reviewer_text:
