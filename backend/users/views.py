@@ -573,7 +573,6 @@ class AuthViewSet(viewsets.ViewSet):
                 new_password = request.data.get("new_password")
             except KeyError:
                 raise Exception("Insufficient details")
-            user = User.objects.get(id=user_id)
             try:
                 secret_key = os.getenv("SECRET_KEY_RESET_PASSWORD")
                 decodedToken = jwt.decode(received_token, secret_key, "HS256")
@@ -585,6 +584,18 @@ class AuthViewSet(viewsets.ViewSet):
                 raise Exception(
                     "Invalid token. Please make sure the token is correct and try again."
                 )
+
+            # The signed token decides whose password is reset. The uid in the
+            # request body is caller-controlled and must match the token's owner.
+            token_user_id = decodedToken.get("user_id")
+            if token_user_id is None or str(token_user_id) != str(user_id):
+                return Response(
+                    {
+                        "message": "Invalid password reset link. Please request a new link."
+                    },
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            user = User.objects.get(id=token_user_id)
 
             serializer = ChangePasswordWithoutOldPassword(user, request.data)
             serializer.is_valid(raise_exception=True)
