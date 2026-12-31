@@ -466,6 +466,7 @@ class SpeechConversation(DatasetBase):
     audio_url = models.URLField(
         verbose_name="audio_url",
         help_text=("Link to the audio-file"),
+        max_length=1000,
     )
     audio_duration = models.FloatField(
         verbose_name="audio_play_duration",
