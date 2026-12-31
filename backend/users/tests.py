@@ -1,3 +1,4 @@
+from unittest.mock import patch
 from urllib import response
 from rest_framework.test import APITestCase, APIClient
 from rest_framework import status
@@ -79,3 +80,59 @@ class UserTestcase(APITestCase):
     #     self.client.logout()
     #     self.assertEqual(response.status_code, status.HTTP_200_OK)
     #     self.assertEqual(response.data, {"message": "User profile edited"})
+
+
+@patch.dict("os.environ", {"SECRET_KEY_RESET_PASSWORD": "test-reset-secret"})
+class ResetPasswordTests(APITestCase):
+    new_password = "Fresh-Passw0rd!"
+
+    def setUp(self):
+        self.owner = User.objects.create_user(
+            username="owner",
+            email="owner@example.com",
+            password="Owner-Passw0rd!",
+            invited_by=None,
+        )
+        self.other = User.objects.create_user(
+            username="other",
+            email="other@example.com",
+            password="Other-Passw0rd!",
+            invited_by=None,
+        )
+        self.url = reverse("users:reset_password")
+
+    def confirm(self, **overrides):
+        data = {
+            "uid": str(self.owner.id),
+            "token": self.owner.generate_reset_token(self.owner.id),
+            "new_password": self.new_password,
+            **overrides,
+        }
+        return self.client.post(self.url, data, format="json")
+
+    def test_token_resets_its_owners_password(self):
+        # The frontend sends uid as a string taken from the reset link.
+        response = self.confirm()
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.owner.refresh_from_db()
+        self.assertTrue(self.owner.check_password(self.new_password))
+
+    def test_integer_uid_is_accepted(self):
+        response = self.confirm(uid=self.owner.id)
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+
+    def test_token_cannot_reset_another_users_password(self):
+        response = self.confirm(uid=self.other.id)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        for user, password in (
+            (self.owner, "Owner-Passw0rd!"),
+            (self.other, "Other-Passw0rd!"),
+        ):
+            user.refresh_from_db()
+            self.assertTrue(user.check_password(password))
+
+    def test_missing_uid_is_rejected(self):
+        response = self.confirm(uid=None)
+        self.assertEqual(response.status_code, status.HTTP_400_BAD_REQUEST)
+        self.owner.refresh_from_db()
+        self.assertTrue(self.owner.check_password("Owner-Passw0rd!"))
